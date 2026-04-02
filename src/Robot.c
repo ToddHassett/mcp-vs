@@ -1,7 +1,5 @@
 #include "Controller.h"
 
-#define TRIGGER_ECHO_PIN PD2
-
 #define HOLDOFF_TICKS  94 // 94 × 8us = 752us
 #define DELAY_TICKS  25 // 25 × 8us = 200us
 #define TIMEOUT_TICKS 2313 // 2313 × 8us = 18.5ms
