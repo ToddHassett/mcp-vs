@@ -3,8 +3,8 @@
 #define TRIGGER_ECHO_PIN PD2
 
 #define HOLDOFF_TICKS  94 // 94 × 8us = 752us
-#define DELAY_TICKS    25 // 25 × 8us = 200us
-#define TIMEOUT_TICKS  2313 // 2313 × 8us = 18.5ms
+#define DELAY_TICKS  25 // 25 × 8us = 200us
+#define TIMEOUT_TICKS 2313 // 2313 × 8us = 18.5ms
 
 // 0 = idle, 1 = init trigger, 2 = wait holdoff, 3 = wait rising edge
 // 4 = wait falling edge, 5 = calculate, 6 = delay, 7 = errors
@@ -24,15 +24,15 @@ void init_timer1()
 
 void init_int0()
 {
-    DDRD &= ~(1 << TRIGGER_ECHO_PIN); // SIG pin to input
+    DDRD &= ~(1 << PD2); // SIG pin to input
     EICRA |= (1 << ISC00) | (1 << ISC01); // INT0 for rising edge detection
     EIMSK &= ~(1 << INT0); // INT0 disabled until after holdoff period
 }
 
 void start_trigger()
 {
-    DDRD |= (1 << TRIGGER_ECHO_PIN); // switch SIG pin to output to send trigger pulse
-    PORTD |= (1 << TRIGGER_ECHO_PIN); // pull SIG pin HIGH to start the trigger pulse
+    DDRD |= (1 << PD2); // switch SIG pin to output to send trigger pulse
+    PORTD |= (1 << PD2); // pull SIG pin HIGH to start the trigger pulse
     TCNT1 = 0; // reset timer
     state = 1; // move to trigger state
 }
@@ -48,10 +48,13 @@ ISR(TIMER1_COMPA_vect)
 
     if(state == 1) // trigger pulse sent to sensor
     {
-        PORTD &= ~(1 << TRIGGER_ECHO_PIN); // SIG pin LOW to end the trigger pulse
-        DDRD &= ~(1 << TRIGGER_ECHO_PIN); // SIG pin back to input to listen for echo
+        if(timeout_count >= 2) // far greater that 5ms typical wait time to be safe
+        {
+        PORTD &= ~(1 << PD2); // SIG pin LOW to end the trigger pulse
+        DDRD &= ~(1 << PD2); // SIG pin back to input to listen for echo
         timeout_count = 0; // reset counter
         state = 2; // holdoff wait state
+        }
     }
     else if(state == 2) // wait for 750us holdoff
     {
